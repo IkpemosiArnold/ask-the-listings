@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask the Listings</title>
+<meta name="description" content="A read-only demo on nine public Dubai event pages: check a chatbot's answer against the pages, or ask in plain words and see the source line behind each answer. Not made by or for Platinumlist.">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a2fb8'/%3E%3Cpath d='M9 17l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f5f0; --card: #ffffff; --ink: #16140f; --muted: #5b574d; --line: #dcd7cb;
+    --accent: #4a2fb8; --accent-ink: #ffffff; --chip: #ece8dd;
+    --ok: #0f6b3a; --ok-bg: #e3f3e9; --bad: #a3221c; --bad-bg: #fbe6e4;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121110; --card: #1c1b19; --ink: #f2efe8; --muted: #b3ada0; --line: #34312c;
+      --accent: #a996ff; --accent-ink: #121110; --chip: #2a2825;
+      --ok: #7fd9a3; --ok-bg: #16301f; --bad: #ff9b93; --bad-bg: #3a1a18;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121110; --card: #1c1b19; --ink: #f2efe8; --muted: #b3ada0; --line: #34312c;
+    --accent: #a996ff; --accent-ink: #121110; --chip: #2a2825;
+    --ok: #7fd9a3; --ok-bg: #16301f; --bad: #ff9b93; --bad-bg: #3a1a18;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; padding-top: max(20px, env(safe-area-inset-top)); }
+  h1 { font-size: 34px; line-height: 1.05; letter-spacing: -.02em; margin: 0 0 10px; }
+  h2 { font-size: 21px; letter-spacing: -.01em; margin: 40px 0 6px; }
+  h2.first { margin-top: 22px; }
+  .row button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .verdict .src { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .lede { margin: 0; color: var(--muted); }
+  form { display: flex; gap: 8px; }
+  input[type=text], textarea { width: 100%; font: inherit; font-size: 17px; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  textarea { min-height: 96px; resize: vertical; }
+  button { font-family: inherit; font-weight: 600; font-size: 16px; line-height: 1; border: 0; border-radius: 12px; padding: 0 16px; min-height: 46px; background: var(--accent); color: var(--accent-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:active { transform: scale(.97); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .chip { background: var(--chip); color: var(--ink); font-weight: 500; font-size: 15px; min-height: 38px; padding: 0 12px; border-radius: 999px; }
+  .reading { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 6px; font-size: 14px; color: var(--muted); }
+  .reading b { color: var(--ink); font-weight: 600; }
+  .pill { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; background: var(--card); }
+  .pill code { font: 13px var(--mono); }
+  .cards { display: grid; gap: 10px; margin-top: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .card h3 { font-size: 17px; margin: 0 0 4px; line-height: 1.3; }
+  .meta { color: var(--muted); font-size: 15px; margin: 0; }
+  .price { font: 600 16px var(--mono); margin: 8px 0 0; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--chip); margin: 8px 6px 0 0; }
+  .tag.out { background: var(--bad-bg); color: var(--bad); }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); list-style: none; min-height: 32px; display: flex; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "+"; display: inline-block; width: 1.1em; font-family: var(--mono); }
+  details[open] > summary::before { content: "\2212"; }
+  .receipt { font-size: 14px; border-left: 3px solid var(--line); padding: 2px 0 2px 10px; margin: 6px 0; }
+  .receipt span { display: block; font: 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  a { color: var(--accent); }
+  .empty, .skipped { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .row button { background: var(--chip); color: var(--ink); font-weight: 500; font-size: 15px; min-height: 40px; }
+  .verdict { border-radius: 12px; padding: 10px 12px; margin-top: 8px; font-size: 15px; }
+  .verdict.pass { background: var(--ok-bg); }
+  .verdict.blocked { background: var(--bad-bg); }
+  .verdict strong { font: 700 12px var(--mono); letter-spacing: .05em; display: block; margin-bottom: 2px; }
+  .verdict.pass strong { color: var(--ok); }
+  .verdict.blocked strong { color: var(--bad); }
+  .verdict q { font-style: italic; }
+  .summary { font-weight: 600; margin: 12px 0 0; }
+  pre { font: 13px/1.5 var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  .fine { font-size: 15px; color: var(--muted); }
+  .fine li { margin: 4px 0; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask the listings</h1>
+  <p class="lede">Nine Dubai event pages, read 26 Nov. Each answer shows its source line. Not made by or for Platinumlist.</p>
+
+  <h2 class="first">Paste any chatbot's answer about these nine shows.</h2>
+  <p class="fine">Any number it cannot match to the event's page is blocked.</p>
+  <textarea id="draft" aria-label="A chatbot's answer" placeholder="Paste an answer here"></textarea>
+  <div class="row">
+    <button type="button" class="primary" data-draft="wrong">Try a wrong price</button>
+    <button type="button" data-draft="right">A right one</button>
+    <button type="button" data-draft="soldout">A sold-out show</button>
+  </div>
+  <div id="verdicts" aria-live="polite"></div>
+
+  <h2>Ask the nine pages</h2>
+  <form id="ask" autocomplete="off">
+    <input type="text" id="q" aria-label="Your question" placeholder="Comedy this weekend under 100 dollars" enterkeyhint="search">
+    <button type="submit">Ask</button>
+  </form>
+  <div class="chips" id="chips"></div>
+  <div class="reading" id="reading" aria-live="polite"></div>
+  <div class="cards" id="results"></div>
+  <p class="skipped" id="skipped"></p>
+
+  <details>
+    <summary>The same three tools, for an agent (MCP)</summary>
+    <p class="fine">A small stdio MCP server, built with Claude, imports the same file this page runs: <code>search_events</code>, <code>get_event</code>, <code>check_answer</code>. Read-only. Its smoke test, run on 26 Nov 2026 with the official SDK client:</p>
+    <pre id="smoke">tools: search_events, get_event, check_answer
+search 'comedy this weekend': Trevor Noah Live at Dubai Opera | Price from: 83.60 USD
+get 104859: Atif Aslam 2026 in Dubai | sold out
+check: PASS: Every number, date and time matches the page. / BLOCKED: $99: the page says 111.93 USD.
+smoke ok</pre>
+  </details>
+
+  <details>
+    <summary>What this is</summary>
+    <ul class="fine">
+      <li>Nine pages, read once in a normal browser on 26 Nov 2026. This page never calls their site.</li>
+      <li>Prices are the "Price from" figures shown to a visitor in Lagos, in USD.</li>
+      <li>Each quoted line is marked "Page text" (shown on the page) or "Page description" (the summary a search result shows).</li>
+      <li>Dates are read as if today is Thu 26 Nov 2026. "Weekend" means Friday to Sunday.</li>
+      <li>No model. The question reader and the checker are plain code with 28 tests (test.mjs).</li>
+      <li>A job-application demo.</li>
+    </ul>
+  </details>
+
+  <footer>Arnold Ikpemosi Adeyemi, Lagos · <a href="https://ikpemosi.work">ikpemosi.work</a> · <a href="https://github.com/IkpemosiArnold/ask-the-listings">Source</a></footer>
+</main>
+
+<script type="module">
+import { readQuestion, searchEvents, checkAnswer, CAPTURED } from "./catalog.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDate = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+const CHIPS = ["Comedy this weekend", "Under 60 dollars", "What's on 27 Dec?", "Is Atif Aslam still available?", "Concerts in January"];
+$("chips").innerHTML = CHIPS.map((c) => `<button type="button" class="chip">${esc(c)}</button>`).join("");
+$("chips").addEventListener("click", (e) => { if (e.target.matches(".chip")) { $("q").value = e.target.textContent; run(); } });
+$("ask").addEventListener("submit", (e) => { e.preventDefault(); run(); });
+
+function receipt(label, text, from) { return text ? `<div class="receipt"><span>${label} · ${from}</span>${esc(text)}</div>` : ""; }
+
+function card(e) {
+  const when = e.from === e.to ? fmtDate(e.from) : `${fmtDate(e.from)} to ${fmtDate(e.to)}`;
+  const price = e.priceFromUsd == null ? "" : `<p class="price">from ${e.priceFromUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USD</p>`;
+  const tags = (e.status === "sold out" ? `<span class="tag out">Sold out</span>` : "") + e.labels.filter((l) => l !== "Sold out").map((l) => `<span class="tag">${esc(l)}</span>`).join("");
+  return `<article class="card">
+    <h3>${esc(e.name)}</h3>
+    <p class="meta">${when}${e.start ? ` · ${e.start}` : ""} · ${esc(e.venue)}</p>
+    ${price}${tags}
+    <details><summary>Where each fact came from</summary>
+      ${["date", "start", "price", "status", "category"].map((k) => receipt(k[0].toUpperCase() + k.slice(1), e.said[k], e.saidFrom[k])).join("")}
+      <div class="receipt"><span>Page</span><a href="${esc(e.url)}" rel="noopener">${esc(e.url.replace("https://", ""))}</a></div>
+    </details>
+  </article>`;
+}
+
+function run() {
+  const q = $("q").value.trim() || $("q").placeholder;
+  const { filters, why } = readQuestion(q, CAPTURED.today);
+  const { results, skipped } = searchEvents(filters);
+  $("reading").innerHTML = why.length
+    ? `<b>Read as:</b>` + why.map((w) => `<span class="pill">${esc(w.filter)} <code>"${esc(w.words)}"</code></span>`).join("") + (why.find((w) => w.note) ? `<span class="pill">${esc(why.find((w) => w.note).note)}</span>` : "")
+    : `<b>Read as:</b><span class="pill">no filter, showing every show on sale</span>`;
+  $("results").innerHTML = results.length ? results.map(card).join("") : `<p class="empty">Nothing in the nine pages matches.</p><p class="fine">Try: comedy, this weekend, under 60 dollars.</p>`;
+  $("skipped").textContent = skipped.length ? `Left out: ${skipped.map((s) => `${s.name} (${s.reason.toLowerCase()})`).join("; ")}.` : "";
+}
+
+const DRAFTS = {
+  wrong: "Michael McIntyre is at Dubai Opera on 5 January 2027 at 21:30. Tickets start from 99 USD.",
+  right: "Michael McIntyre is at Dubai Opera on 5 January 2027 at 21:30. Tickets start from 111.93 USD.",
+  soldout: "Good news: Atif Aslam on 27 November still has tickets available from 40 USD.",
+};
+function check() {
+  const r = checkAnswer($("draft").value, CAPTURED.today);
+  $("verdicts").innerHTML = r.verdicts.map((v) => `<div class="verdict ${v.status}"><strong>${v.status === "pass" ? "PASS" : "BLOCKED"}</strong><q>${esc(v.sentence)}</q><br>${esc(v.reason)}${v.receipts.map((r) => `<span class="src">${esc(r.source)}: ${esc(r.text)}</span>`).join("")}</div>`).join("")
+    + (r.total ? `<p class="summary">${r.passed} of ${r.total} pass. ${r.blocked ? "This reply would not go out." : "This reply can go out."}</p>` : "");
+}
+document.querySelectorAll("[data-draft]").forEach((b) => b.addEventListener("click", () => { $("draft").value = DRAFTS[b.dataset.draft]; check(); }));
+$("draft").addEventListener("input", check);
+
+$("q").value = CHIPS[0];
+run();
+</script>
+</body>
+</html>
